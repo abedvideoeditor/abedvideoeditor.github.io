@@ -70,6 +70,7 @@ a{color:#A3195B}a:hover{color:#5B12C9}
 .stats>*>.grad{font-size:32px!important;letter-spacing:-1px!important}
 .stats>*>div:last-child{font-size:15px!important}
 .services{grid-template-columns:1fr 1fr!important}
+.tools{grid-template-columns:1fr 1fr!important}
 .about-box{flex-wrap:nowrap!important;gap:36px!important;padding:36px!important;align-items:center!important}
 .about-box>.photo{flex:0 0 40%!important;aspect-ratio:4 / 5!important}
 .about-box>div:last-child{flex:1 1 0!important}
