@@ -3,9 +3,9 @@ body{margin:0;background:#F3F4FA}
 a{color:#A3195B}a:hover{color:#5B12C9}
 .grad{background:linear-gradient(90deg,#6B1F2E 0%,#C0284F 30%,#C21A86 60%,#5B12C9 85%,#6B1F2E 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sweep 8s ease-in-out infinite alternate}
 @keyframes sweep{from{background-position:0% 50%}to{background-position:100% 50%}}
-.w{display:inline-block;animation:blurin .9s cubic-bezier(.2,.7,.2,1) both}
+.w{display:inline-block;animation:blurin .9s cubic-bezier(.2,.7,.2,1) backwards}
 @keyframes blurin{from{filter:blur(14px);opacity:0;transform:translateY(14px) scale(1.04)}}
-.w.grad{padding-bottom:.12em;margin-bottom:-.12em;animation:blurin .9s cubic-bezier(.2,.7,.2,1) both,sweep 8s ease-in-out infinite alternate}
+.w.grad{padding-bottom:.12em;margin-bottom:-.12em;animation:blurin .9s cubic-bezier(.2,.7,.2,1) backwards,sweep 8s ease-in-out infinite alternate}
 .caret{display:inline-block;width:4px;height:.85em;margin-left:6px;vertical-align:-0.08em;background:#C21A86;border-radius:2px;animation:blink 1s steps(1) infinite}
 .glass{background:rgba(255,255,255,0.62);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,0.75);box-shadow:0 1px 0 rgba(255,255,255,0.9) inset,0 20px 50px -24px rgba(60,20,70,0.22)}
 @keyframes float{from{transform:translateX(0)}to{transform:translateX(80px)}}
@@ -32,14 +32,132 @@ a{color:#A3195B}a:hover{color:#5B12C9}
 .lift{will-change:transform}
 .lift{transition:transform .25s ease,box-shadow .25s ease}.lift:hover{transform:translateY(-6px);box-shadow:0 1px 0 rgba(255,255,255,0.9) inset,0 30px 60px -24px rgba(120,20,90,0.35)}a.lift:focus-visible{outline:3px solid #C21A86;outline-offset:3px}
 @media (prefers-reduced-motion: reduce){.card,.lift{transition:none}.bob{animation:none}.techgrid,.scanline,.petal,.spark,.sweep,.cloud,.blob,.rec,.grad,.w,.caret{animation:none}}
-/* Phones: neat two-row menu, wider content, contact buttons on one line */
-@media (max-width: 640px){
-#site header,#site section,#site footer{padding-left:18px!important;padding-right:18px!important}
-#site header{padding-top:14px!important}
-#site header .glass{position:relative;border-radius:26px!important;padding:14px 14px 6px 20px!important;gap:8px!important}
-#site header nav{width:100%;flex-wrap:nowrap!important;justify-content:space-between;gap:0!important;margin-left:-6px}
-#site header nav a{padding:12px 6px!important}
-#site header nav a:last-child{position:absolute;top:10px;right:12px;padding:9px 18px!important}
-#contact a.lift{white-space:nowrap;font-size:16px!important;padding-right:22px!important}
+
+/* =====================================================================
+   TABLET AND PHONE (everything up to 1100px wide)
+   The computer layout above is not changed by anything below this line.
+   ===================================================================== */
+@media (max-width: 1100px){
+.bob{animation:none}
+.glass{background:rgba(255,255,255,0.86);-webkit-backdrop-filter:none;backdrop-filter:none}
+#site section{padding-bottom:84px!important}
+#top{padding-top:56px!important;padding-bottom:44px!important}
+#top + section{padding-bottom:72px!important}
+#site h1,#site h2{text-wrap:balance}
+/* Buttons and links are big enough for a finger */
+#site header a,.chips a,.work-head>a{display:inline-flex!important;align-items:center;min-height:44px;box-sizing:border-box}
+
+/* Category buttons: always one line */
+.chips{flex-wrap:nowrap!important;gap:8px!important;overflow-x:auto;margin:-14px -40px 32px!important;padding:2px 40px 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips a{flex:none;padding:12px 15px!important;font-size:14px!important}
+
+/* Vertical videos: one row you swipe, up to the edge of the screen */
+.reelrow{--side:40px;--card:216px;display:grid!important;grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:var(--card);gap:14px!important;margin:0 calc(var(--side) * -1);padding:6px var(--side) 14px!important;scroll-padding:0 var(--side);scroll-snap-type:x proximity!important;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.reelrow::-webkit-scrollbar{display:none}
+.reelrow>*{min-width:0!important;grid-row:1}
+/* the one 16:9 fitness video sits full width under its row and stays still while you swipe */
+.reelrow>.wide{grid-row:2;grid-column:1 / span 4!important;position:sticky;left:0;width:calc(100vw - var(--side) * 2)!important;box-sizing:border-box;scroll-snap-align:none;margin-top:4px}
+.swipe::after{content:"Swipe to see more \2192";font-size:14px;font-weight:600;color:#A3195B}
+
+/* YouTube: first video large, the next two side by side */
+.vlogs{grid-template-columns:1fr 1fr!important}
+.vlogs>:first-child{grid-column:1 / -1}
+.vlogs>*>div:last-child,.docs>*>div:last-child{flex-direction:column;gap:4px!important}
+
+.stats{grid-template-columns:repeat(3,1fr)!important;gap:14px!important}
+.stats>*{padding:24px 20px!important}
+.stats>*>.grad{font-size:32px!important;letter-spacing:-1px!important}
+.stats>*>div:last-child{font-size:15px!important}
+.services{grid-template-columns:1fr 1fr!important}
+.about-box{flex-wrap:nowrap!important;gap:36px!important;padding:36px!important;align-items:center!important}
+.about-box>.photo{flex:0 0 40%!important;aspect-ratio:4 / 5!important}
+.about-box>div:last-child{flex:1 1 0!important}
+.about-box p{font-size:16px!important}
+.contact-box{padding:72px 32px!important}
 }
-@media (max-width: 365px){#contact a.lift{font-size:14px!important;padding-left:12px!important;padding-right:16px!important}#site header nav a{font-size:14px;padding:12px 4px!important}}
+
+/* =====================================================================
+   PHONE (up to 640px wide)
+   ===================================================================== */
+@media (max-width: 640px){
+#site header,#site section,#site footer{padding-left:16px!important;padding-right:16px!important}
+#site section{padding-bottom:60px!important}
+#site h2{letter-spacing:-1px!important;font-size:34px!important;line-height:1.1!important}
+
+/* Menu */
+#site header{padding-top:12px!important}
+#site header .glass{position:relative;border-radius:24px!important;padding:8px 14px 4px 20px!important;gap:2px!important}
+#site header nav{width:100%;flex-wrap:nowrap!important;justify-content:space-between;gap:0!important;margin-left:-6px}
+#site header nav a{padding:13px 6px!important}
+#site header nav a:last-child{position:absolute;top:8px;right:10px;padding:11px 18px!important}
+
+/* Headline */
+#top{padding-top:36px!important;padding-bottom:28px!important}
+#top + section{padding-bottom:56px!important}
+.hero-title{margin-top:22px!important;font-size:clamp(40px,12.4vw,58px)!important;line-height:1.02!important;letter-spacing:-1.8px!important}
+.hero-sub{margin-top:18px!important;font-size:19px!important}
+.hero-intro{margin-top:18px!important;padding:16px 18px!important;font-size:16px!important;border-radius:20px!important}
+.hero-buttons{margin-top:22px!important;gap:10px!important;flex-wrap:nowrap!important}
+.hero-buttons a{flex:1 1 0;padding:15px 8px!important;font-size:16px!important;white-space:nowrap}
+.reel-frame{padding:8px!important;border-radius:24px!important}
+.reel-frame video{border-radius:17px!important}
+
+/* Portfolio */
+.work-head{gap:8px!important;margin-bottom:30px!important}
+.chips{margin:-12px -16px 30px!important;padding:2px 16px 10px}
+.cat-head>span:first-of-type{display:none}
+.cat-head{gap:6px 10px!important;margin-bottom:14px!important}
+.cat-head h3{font-size:23px!important}
+.reelrow{--side:16px;--card:min(62vw,250px);gap:12px!important}
+.vlogs{grid-template-columns:1fr!important;gap:14px!important;margin-bottom:44px!important}
+.docs{display:grid!important;grid-template-columns:minmax(0,1fr);gap:14px!important;margin-bottom:44px!important}
+.docs>*{min-width:0!important}
+.vlogs>*,.docs>*{padding:8px 8px 16px!important;border-radius:22px!important;gap:12px!important}
+.vlogs video,.docs video{border-radius:15px!important}
+
+/* Three facts as one short list */
+.stats{grid-template-columns:1fr!important;gap:10px!important}
+.stats>*{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px!important;border-radius:20px!important}
+.stats>*>.grad{font-size:23px!important;letter-spacing:-.5px!important;white-space:nowrap}
+.stats>*>div:last-child{margin:0!important;font-size:14px!important;text-align:right}
+
+/* Services: icon next to the title */
+#services h2{margin-bottom:24px!important}
+.services{grid-template-columns:1fr!important;gap:12px!important}
+.services>*{display:grid!important;grid-template-columns:44px 1fr;align-items:center;gap:10px 14px!important;padding:18px!important;border-radius:22px!important}
+.services>*>div:first-child{width:44px!important;height:44px!important;border-radius:13px!important}
+.services h3{font-size:19px!important}
+.services p,.services>*>span{grid-column:1 / -1}
+.services>*>span{padding-top:0!important}
+
+/* Tools: two in a row */
+.tools{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+.tools>*{padding:12px!important;gap:10px!important;border-radius:18px!important;align-items:center}
+.tools>*>div:first-child{width:36px!important;height:36px!important;border-radius:10px!important}
+.tools>*>div:last-child>div:first-child{font-size:14.5px!important}
+.tools>*>div:last-child>div:last-child{font-size:12.5px!important;line-height:1.35}
+
+/* Experience, about, contact */
+#experience h2{margin-bottom:22px!important}
+.jobs{padding:4px 18px!important;border-radius:24px!important}
+.jobs>*{padding:22px 0!important;gap:10px!important}
+.jobs>*>*{flex:1 1 100%!important}
+.jobs>*>div>div:first-child{font-size:20px!important}
+.about-box{flex-direction:column;gap:24px!important;padding:16px 16px 26px!important;border-radius:26px!important}
+.about-box>.photo{flex:none!important;width:100%;max-width:none!important;aspect-ratio:1 / 1!important;border-radius:18px!important}
+.about-box>div:last-child{flex:none!important;width:100%;box-sizing:border-box;padding:0 4px}
+.about-box h2{margin-bottom:16px!important}
+.contact-box{padding:44px 18px!important;border-radius:28px!important}
+.contact-box>p:nth-of-type(2){font-size:17px!important;margin-top:16px!important}
+.contact-buttons{flex-direction:column;align-items:stretch;margin-top:26px!important;gap:10px!important}
+.contact-buttons a{justify-content:center;white-space:nowrap;padding:12px 14px!important;font-size:16px!important}
+#site footer{padding-top:0!important;padding-bottom:28px!important}
+}
+@media (max-width: 350px){
+#site header nav a{font-size:14px;padding:13px 3px!important}
+.contact-buttons a,.hero-buttons a{font-size:14.5px!important}
+}
+
+/* Touch screens: cards must not jump when you tap them */
+@media (hover: none){.lift:hover,.card:hover{transform:none}}

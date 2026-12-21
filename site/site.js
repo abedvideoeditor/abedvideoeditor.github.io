@@ -31,7 +31,9 @@ function startNet(cv){
   if(!cv||cv.__on)return; cv.__on=true;
   var mq=window.matchMedia('(prefers-reduced-motion: reduce)');
   var ctx=cv.getContext('2d'),dpr=Math.min(window.devicePixelRatio||1,2),W=0,H=0,P=[],mx=-9999,my=-9999,raf=0,t0=performance.now();
-  function size(){W=window.innerWidth;H=window.innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
+  var touch=window.matchMedia('(pointer: coarse)').matches;
+  /* On phones the address bar hides while you scroll. Use the full screen height once, so the background never jumps. */
+  function size(){W=window.innerWidth;if(touch){cv.style.height='100vh';H=Math.max(window.innerHeight,cv.offsetHeight);}else H=window.innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
     var n=Math.max(30,Math.min(90,Math.round(W*H/16000)));P=[];for(var i=0;i<n;i++)P.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,r:1.2+Math.random()*1.8,ph:Math.random()*6.28});draw(0);}
   function col(x,a){var m=x/W;return 'rgba('+Math.round(194-100*m)+','+Math.round(26-8*m)+','+Math.round(134+67*m)+','+a+')';}
   function draw(dt){ctx.clearRect(0,0,W,H);var L=150,L2=L*L,t=(performance.now()-t0)/1000;
@@ -45,7 +47,7 @@ function startNet(cv){
   var last=performance.now();
   function frame(now){var dt=Math.min(3,(now-last)/16.7);last=now;draw(dt);raf=requestAnimationFrame(frame);}
   function run(){cancelAnimationFrame(raf);if(mq.matches){draw(0);}else{last=performance.now();raf=requestAnimationFrame(frame);}}
-  window.addEventListener('resize',size);
+  window.addEventListener('resize',function(){if(touch&&window.innerWidth===W)return;size();});
   window.addEventListener('pointermove',function(e){if(e.pointerType==='touch')return;mx=e.clientX;my=e.clientY;},{passive:true});
   document.addEventListener('mouseleave',function(){mx=my=-9999;});
   document.addEventListener('visibilitychange',function(){if(document.hidden)cancelAnimationFrame(raf);else run();});
@@ -72,7 +74,17 @@ function startCursor(root){
   document.addEventListener('mouseleave',function(){show(false);});
 }
 
+/* Phones and tablets: the email button opens the mail app. Computers keep opening Gmail in the browser. */
+function startMailApp(){
+  if(!window.matchMedia('(hover: none) and (pointer: coarse)').matches)return;
+  document.querySelectorAll('a[href^="https://mail.google.com/mail/"]').forEach(function(a){
+    var to=new URL(a.href).searchParams.get('to');if(!to)return;
+    a.href='mailto:'+to;a.removeAttribute('target');
+  });
+}
+
 startNet(document.getElementById('net'));
 startCursor(document.getElementById('cursor'));
 startHoverPlay();
 startReel();
+startMailApp();
