@@ -32,3 +32,14 @@ a{color:#A3195B}a:hover{color:#5B12C9}
 .lift{will-change:transform}
 .lift{transition:transform .25s ease,box-shadow .25s ease}.lift:hover{transform:translateY(-6px);box-shadow:0 1px 0 rgba(255,255,255,0.9) inset,0 30px 60px -24px rgba(120,20,90,0.35)}a.lift:focus-visible{outline:3px solid #C21A86;outline-offset:3px}
 @media (prefers-reduced-motion: reduce){.card,.lift{transition:none}.bob{animation:none}.techgrid,.scanline,.petal,.spark,.sweep,.cloud,.blob,.rec,.grad,.w,.caret{animation:none}}
+/* Phones: neat two-row menu, wider content, contact buttons on one line */
+@media (max-width: 640px){
+#site header,#site section,#site footer{padding-left:18px!important;padding-right:18px!important}
+#site header{padding-top:14px!important}
+#site header .glass{position:relative;border-radius:26px!important;padding:14px 14px 6px 20px!important;gap:8px!important}
+#site header nav{width:100%;flex-wrap:nowrap!important;justify-content:space-between;gap:0!important;margin-left:-6px}
+#site header nav a{padding:12px 6px!important}
+#site header nav a:last-child{position:absolute;top:10px;right:12px;padding:9px 18px!important}
+#contact a.lift{white-space:nowrap;font-size:16px!important;padding-right:22px!important}
+}
+@media (max-width: 365px){#contact a.lift{font-size:14px!important;padding-left:12px!important;padding-right:16px!important}#site header nav a{font-size:14px;padding:12px 4px!important}}
