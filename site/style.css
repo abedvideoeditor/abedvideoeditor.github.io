@@ -305,3 +305,16 @@ body{-webkit-tap-highlight-color:transparent}
 .vbig.vidle{cursor:none}
 @media (prefers-reduced-motion:reduce){.vbar,.vbar button,.vclose{transition:none}}
 .phone .vbar{display:none}
+
+/* five tools in one group: one row on computers, 3 + 2 on tablets and phones */
+.tools:has(>:nth-child(5):last-child)>*>div:last-child>div{text-wrap:balance}
+@media (min-width:1101px){
+.tools:has(>:nth-child(5):last-child){grid-template-columns:repeat(5,minmax(0,1fr))!important}
+.tools:has(>:nth-child(5):last-child)>*{padding:16px 14px!important;gap:12px!important}
+}
+@media (max-width:1100px){
+.tools:has(>:nth-child(5):last-child){grid-template-columns:repeat(6,minmax(0,1fr))!important}
+.tools>:first-child:nth-last-child(5)~*,.tools>:first-child:nth-last-child(5){grid-column:span 2}
+}
+@media (min-width:641px) and (max-width:1100px){.tools>:first-child:nth-last-child(5)~:nth-child(n+4){grid-column:span 3}}
+@media (max-width:640px){.tools>:first-child:nth-last-child(5)~:nth-child(4){grid-column:2 / span 2}}
