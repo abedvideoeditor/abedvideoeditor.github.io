@@ -1,4 +1,4 @@
-/* Moving background, glass cursor and hover-to-play videos. You normally don't need to change this file. */
+/* Moving background, glass cursor, hover-to-play videos and the video buttons. You normally don't need to change this file. */
 function startReel(tries){
   var v=document.querySelector('video[aria-label="Showreel"]');
   if(!v){if((tries||0)<40)setTimeout(function(){startReel((tries||0)+1);},100);return;}
@@ -21,14 +21,109 @@ function startReel(tries){
 function startHoverPlay(){
   if(window.__hoverPlay)return; window.__hoverPlay=true;
   if(!window.matchMedia('(hover: hover) and (pointer: fine)').matches)return;
-  function isCard(v){return !window.__editing&&!document.documentElement.classList.contains('phone')&&v&&v.tagName==='VIDEO'&&v.getAttribute('aria-label')!=='Showreel';}
-  document.addEventListener('mouseover',function(e){var v=e.target;if(!isCard(v)||v.contains(e.relatedTarget))return;
+  function card(t){var c=t&&t.closest?t.closest('[data-item="video"]>div:first-child'):null;return c&&c.querySelector('video')?c:null;}
+  function other(e){var c=card(e.target);return c&&c!==card(e.relatedTarget)&&!window.__editing&&!document.documentElement.classList.contains('phone')?c.querySelector('video'):null;}
+  document.addEventListener('mouseover',function(e){var v=other(e);if(!v)return;
     v.__hover=true;var p=v.play();if(p&&p.catch)p.catch(function(){if(!v.__hover)return;v.muted=true;v.play().catch(function(){});});},true);
-  document.addEventListener('mouseout',function(e){var v=e.target;if(!isCard(v)||v.contains(e.relatedTarget))return;
+  document.addEventListener('mouseout',function(e){var v=other(e);if(!v||v.parentNode.classList.contains('vbig'))return;
     v.__hover=false;v.pause();},true);
 }
-/* Moving 3D boxes in the background. They float up slowly, turn, follow the scroll and lean away from the mouse.
-   To change them: COLORS holds the colours, build() holds how many boxes there are, how big they are and where they float. */
+/* Computers: our own buttons on every video: play, time, sound and full screen.
+   The browser's own full screen button does nothing inside some apps, because the app blocks it.
+   This one always fills the whole window, and the whole screen where that is allowed. */
+function startVideoBars(){
+  if(window.videoBars||!document.body.showPopover||!window.matchMedia('(hover: hover) and (pointer: fine)').matches)return;
+  var ALL='[data-item="video"] video, video[aria-label="Showreel"]',root=document.documentElement,big=null,whole=false;
+  var ICONS={
+    play:'M8 5v14l11-7z',
+    pause:'M6 19h4V5H6zm8-14v14h4V5z',
+    sound:'M3 9v6h4l5 5V4L7 9zm13.500 3c0-1.770-1.020-3.290-2.500-4.030v8.050c1.480-.730 2.500-2.250 2.500-4.020zM14 3.230v2.060c2.890.860 5 3.540 5 6.710s-2.110 5.850-5 6.710v2.060c4.010-.910 7-4.490 7-8.770s-2.990-7.860-7-8.770z',
+    quiet:'M3 9v6h4l5 5V4L7 9zM21.500 9.900 20.100 8.500 17.500 11.100 14.900 8.500 13.500 9.900 16.100 12.500 13.500 15.100 14.900 16.500 17.500 13.900 20.100 16.500 21.500 15.100 18.900 12.500z',
+    full:'M7 14H5v5h5v-2H7zm-2-4h2V7h3V5H5zm12 7h-3v2h5v-5h-2zM14 5v2h3v3h2V5z',
+    small:'M5 16h3v3h2v-5H5zm3-8H5v2h5V5H8zm6 11h2v-3h3v-2h-5zm2-11V5h-2v5h5V8z',
+    close:'M19 6.410 17.590 5 12 10.590 6.410 5 5 6.410 10.590 12 5 17.590 6.410 19 12 13.410 17.590 19 19 17.590 13.410 12z'
+  };
+  function make(tag,cls){var e=document.createElement(tag);e.className=cls;return e;}
+  function face(b,icon,label){
+    if(b.__icon===icon)return;b.__icon=icon;
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICONS[icon]+'"></path></svg>';
+    b.title=label;b.setAttribute('aria-label',label);
+  }
+  function button(cls,icon,label){var b=make('button',cls);b.type='button';face(b,icon,label);return b;}
+  function clock(s){s=Math.floor(s||0);return Math.floor(s/60)+':'+('0'+s%60).slice(-2);}
+
+  function add(v){
+    var box=v.parentNode,off=new AbortController(),on={signal:off.signal},idle=0;
+    var bar=make('div','vbar'),row=make('div','vrow'),time=make('span','vtime'),line=make('input','vline');
+    var play=button('vplay','play','Play'),sound=button('vsound','sound','Sound off'),full=button('vfull','full','Full screen'),x=button('vclose','close','Close full screen');
+    line.type='range';line.min=0;line.max=1000;line.step=1;line.value=0;line.setAttribute('aria-label','Position in the video');
+    [play,time,sound,full].forEach(function(e){row.appendChild(e);});bar.appendChild(row);bar.appendChild(line);
+    v.controls=false;box.appendChild(bar);box.appendChild(x);
+    function skip(){return window.__editing||root.classList.contains('phone');}
+    function draw(){
+      var part=v.duration?v.currentTime/v.duration:0;
+      line.value=part*1000;line.style.setProperty('--done',part*100+'%');
+      time.textContent=clock(v.currentTime)+' / '+clock(v.duration);
+    }
+    function run(){draw();if(!v.paused&&!off.signal.aborted)requestAnimationFrame(run);}
+    function state(){
+      box.classList.toggle('vplaying',!v.paused);wake();
+      if(v.paused)face(play,'play','Play');else{face(play,'pause','Pause');run();}
+      if(v.muted)face(sound,'quiet','Sound on');else face(sound,'sound','Sound off');
+    }
+    /* the buttons hide when the mouse rests on a playing video */
+    function wake(){box.classList.remove('vidle');clearTimeout(idle);if(!v.paused)idle=setTimeout(function(){box.classList.add('vidle');},2600);}
+    function toggle(){if(skip())return;if(v.paused)v.play().catch(function(){});else v.pause();}
+    function fit(){
+      var s=getComputedStyle(v),p=box===big?'0px':getComputedStyle(box).paddingBottom;
+      bar.style.setProperty('--in',p);bar.style.setProperty('--round',s.borderBottomLeftRadius);
+    }
+    ['play','pause','volumechange'].forEach(function(n){v.addEventListener(n,state,on);});
+    ['loadedmetadata','seeked','emptied'].forEach(function(n){v.addEventListener(n,draw,on);});
+    v.addEventListener('click',toggle,on);
+    v.addEventListener('dblclick',function(){if(!skip())swap(box);},on);
+    play.addEventListener('click',toggle);
+    sound.addEventListener('click',function(){v.muted=!v.muted;});
+    full.addEventListener('click',function(){swap(box);});
+    x.addEventListener('click',close);
+    line.addEventListener('input',function(){if(v.duration){v.currentTime=line.value/1000*v.duration;draw();}});
+    box.addEventListener('pointermove',wake,on);
+    window.addEventListener('resize',fit,on);
+    v.__bar={off:function(){off.abort();clearTimeout(idle);bar.remove();x.remove();box.classList.remove('vplaying','vidle');v.controls=true;v.__bar=null;},fit:fit,full:full};
+    fit();draw();state();
+  }
+
+  function swap(box){if(big===box)close();else open(box);}
+  function open(box){
+    if(big)close();
+    var card=box.parentNode,v=box.querySelector('video');
+    card.style.minHeight=getComputedStyle(card).height;   /* keeps the page still behind the video */
+    big=box;box.classList.add('vbig');box.setAttribute('popover','manual');box.showPopover();
+    root.style.overflow='hidden';v.__bar.fit();face(v.__bar.full,'small','Exit full screen');
+    if(document.fullscreenEnabled&&!document.fullscreenElement){var p=root.requestFullscreen();if(p&&p.catch)p.catch(function(){});}
+  }
+  function close(){
+    if(!big)return;
+    var box=big,v=box.querySelector('video');big=null;
+    box.hidePopover();box.removeAttribute('popover');box.classList.remove('vbig');box.parentNode.style.minHeight='';root.style.overflow='';
+    v.__bar.fit();face(v.__bar.full,'full','Full screen');
+    if(document.fullscreenElement===root)document.exitFullscreen().catch(function(){});
+    whole=false;
+  }
+  document.addEventListener('fullscreenchange',function(){
+    if(document.fullscreenElement===root){
+      if(!big){document.exitFullscreen().catch(function(){});return;}
+      whole=true;big.hidePopover();big.showPopover();     /* back on top of the page */
+    }else if(whole)close();
+  });
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&big){e.preventDefault();close();}});
+
+  window.videoBars=function(show){
+    if(!show)close();
+    document.querySelectorAll(ALL).forEach(function(v){if(show&&!v.__bar)add(v);if(!show&&v.__bar)v.__bar.off();});
+  };
+  (function again(left){window.videoBars(!window.__editing);if(left)setTimeout(function(){if(!window.__editing)again(left-1);},250);})(12);
+}
 /* Moving 3D boxes in the background. They float up slowly, turn, follow the scroll and lean away from the mouse.
    To change them: COLORS holds the colours, build() holds how many boxes there are, how big they are and where they float. */
 function startBoxes(cv){
@@ -173,7 +268,7 @@ function startPhonePlayer(){
     covers.forEach(function(v){
       var c=v.parentNode;
       if(mq.matches){v.pause();v.removeAttribute('controls');v.preload='none';c.setAttribute('role','button');c.tabIndex=0;c.setAttribute('aria-label','Play '+(v.getAttribute('aria-label')||'video'));}
-      else{v.setAttribute('controls','');v.preload='metadata';c.removeAttribute('role');c.removeAttribute('tabindex');c.removeAttribute('aria-label');}
+      else{if(!window.videoBars)v.setAttribute('controls','');v.preload='metadata';c.removeAttribute('role');c.removeAttribute('tabindex');c.removeAttribute('aria-label');}
     });
     if(!mq.matches&&box)close();
   }
@@ -258,6 +353,7 @@ function startContact(){
 startBoxes(document.getElementById('boxes'));
 startCursor(document.getElementById('cursor'));
 startHoverPlay();
+startVideoBars();
 startReel();
 startMailApp();
 startContact();

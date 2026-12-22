@@ -275,3 +275,33 @@ body{-webkit-tap-highlight-color:transparent}
 
 /* Touch screens: cards must not jump when you tap them */
 @media (hover: none){.lift:hover,.card:hover{transform:none}}
+
+/* Computers: the buttons on every video (startVideoBars) */
+.vbar{position:absolute;left:var(--in,0px);right:var(--in,0px);bottom:var(--in,0px);container-type:inline-size;padding:44px 0 0;border-radius:0 0 var(--round,16px) var(--round,16px);overflow:hidden;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.34) 45%,rgba(0,0,0,.78));color:#FFF;font-size:14px;font-weight:500;line-height:1;pointer-events:none;transition:opacity .25s ease}
+.vrow{display:flex;align-items:center;padding:0 6px}
+.vbar button,.vclose{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:none;color:#FFF;pointer-events:auto;transition:background .2s ease,opacity .25s ease}
+.vbar button:hover{background:rgba(255,255,255,.2)}
+.vbar button:focus-visible,.vclose:focus-visible,.vline:focus-visible{outline:2px solid #FFF;outline-offset:-2px}
+.vbar svg,.vclose svg{width:25px;height:25px;display:block;fill:currentColor}
+.vtime{padding-left:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vsound{margin-left:auto!important}
+.vline{-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;width:calc(100% - 32px);height:20px;margin:0 16px 6px;padding:0;background:none;pointer-events:auto;cursor:inherit}
+.vline::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,#FFF var(--done,0%),rgba(255,255,255,.34) var(--done,0%))}
+.vline::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(90deg,#FFF var(--done,0%),rgba(255,255,255,.34) var(--done,0%))}
+.vline::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border:0;border-radius:50%;background:#FFF;opacity:0;transition:opacity .2s ease}
+.vline::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#FFF;opacity:0;transition:opacity .2s ease}
+.vline:hover::-webkit-slider-thumb,.vline:focus-visible::-webkit-slider-thumb{opacity:1}
+.vline:hover::-moz-range-thumb,.vline:focus-visible::-moz-range-thumb{opacity:1}
+@container (max-width:259px){.vtime{display:none}}
+.vplaying:not(:hover):not(:focus-within)>.vbar,.vplaying.vidle>.vbar,.vbig.vidle>.vclose{opacity:0}
+.vclose{display:none;position:absolute;left:20px;top:20px;width:48px;height:48px;background:rgba(20,16,26,.66)}
+.vclose:hover{background:rgba(20,16,26,.9)}
+/* full screen: the video fills the window */
+.vbig{position:fixed!important;inset:0!important;box-sizing:border-box!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;background:#000!important;box-shadow:none!important;transform:none!important;translate:none!important;animation:none!important;transition:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.vbig>video{width:100%!important;height:100%!important;aspect-ratio:auto!important;object-fit:contain!important;border-radius:0!important;background:#000!important}
+.vbig>:not(video):not(.vbar):not(.vclose){display:none!important}
+.vbig>.vbar{border-radius:0;padding:70px max(12px,calc(50vw - 470px)) 10px}
+.vbig>.vclose{display:grid}
+.vbig.vidle{cursor:none}
+@media (prefers-reduced-motion:reduce){.vbar,.vbar button,.vclose{transition:none}}
+.phone .vbar{display:none}

@@ -130,12 +130,14 @@
   var act = {
     edit: function () {
       editing = window.__editing = true; document.documentElement.classList.add('ed-on'); textOn();
+      if (window.videoBars) videoBars(false);
       document.querySelectorAll('video').forEach(function (v) { v.pause(); v.controls = false; });
       A.edit.hidden = true; R.help.hidden = A.undo.hidden = A.save.hidden = A.done.hidden = false;
     },
     done: function () {
       editing = window.__editing = false; document.documentElement.classList.remove('ed-on'); textOff(site); sel = null;
       document.querySelectorAll('video').forEach(function (v) { v.controls = true; });
+      if (window.videoBars) videoBars(true);
       R.item.hidden = R.linkbar.hidden = true; note('');
       A.edit.hidden = false; R.help.hidden = A.undo.hidden = A.done.hidden = true; A.save.hidden = !changed;
     },
@@ -171,6 +173,8 @@
 
   function pageHtml() {
     var out = clean.cloneNode(true), copy = site.cloneNode(true);
+    copy.querySelectorAll('.vbar,.vclose').forEach(function (e) { e.remove(); });
+    copy.querySelectorAll('.vplaying,.vidle').forEach(function (e) { e.classList.remove('vplaying', 'vidle'); });
     textOff(copy); copy.querySelectorAll('video').forEach(function (v) { v.setAttribute('controls', ''); });
     out.querySelector('#site').innerHTML = copy.innerHTML;
     return '<!doctype html>\n' + out.outerHTML + '\n';
