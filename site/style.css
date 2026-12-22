@@ -31,12 +31,31 @@ a{color:#A3195B}a:hover{color:#5B12C9}
 .card{transition:transform .25s ease,box-shadow .25s ease}.card:hover{transform:translateY(-6px);box-shadow:0 1px 0 rgba(255,255,255,0.9) inset,0 30px 60px -24px rgba(120,20,90,0.35)}.card:focus-visible{outline:3px solid #C21A86;outline-offset:3px}
 .lift{will-change:transform}
 .lift{transition:transform .25s ease,box-shadow .25s ease}.lift:hover{transform:translateY(-6px);box-shadow:0 1px 0 rgba(255,255,255,0.9) inset,0 30px 60px -24px rgba(120,20,90,0.35)}a.lift:focus-visible{outline:3px solid #C21A86;outline-offset:3px}
-@media (prefers-reduced-motion: reduce){.card,.lift{transition:none}.bob{animation:none}.techgrid,.scanline,.petal,.spark,.sweep,.cloud,.blob,.rec,.grad,.w,.caret{animation:none}}
+@media (prefers-reduced-motion: reduce){.contact-pop[open]{animation:none!important}.card,.lift{transition:none}.bob{animation:none}.techgrid,.scanline,.petal,.spark,.sweep,.cloud,.blob,.rec,.grad,.w,.caret{animation:none}}
 
 /* =====================================================================
    TABLET AND PHONE (everything up to 1100px wide)
    The computer layout above is not changed by anything below this line.
    ===================================================================== */
+/* "Contact me" popup: WhatsApp and email are only shown after a click */
+.contact-pop{box-sizing:border-box;width:min(420px,calc(100vw - 32px));margin:auto;padding:28px 24px 14px;border:0;border-radius:28px;background:#FFF;color:#1E1E22;font-family:Inter,-apple-system,system-ui,sans-serif;text-align:left;box-shadow:0 40px 90px -30px rgba(40,10,60,.6)}
+.contact-pop::backdrop{background:rgba(24,12,34,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.contact-pop[open]{animation:popin .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes popin{from{opacity:0;transform:translateY(24px)}}
+.contact-pop h3{margin:0 0 18px;font-size:22px;font-weight:700;letter-spacing:-.4px;text-align:center;text-wrap:balance}
+.contact-pop a{display:flex;align-items:center;gap:14px;margin-top:10px;padding:14px 16px;border-radius:20px;background:#F6F3FB;color:#1E1E22;text-decoration:none;transition:background-color .2s}
+.contact-pop a:hover{background:#FBE7F2;color:#1E1E22}
+.contact-pop img{box-sizing:border-box;flex:none;width:46px;height:46px;border-radius:50%;object-fit:contain;display:block}
+.contact-pop img.pad{padding:10px;background:#FFF;box-shadow:inset 0 0 0 1px rgba(0,0,0,.07)}
+.contact-pop b{display:block;font-size:17px;font-weight:700}
+.contact-pop small{display:block;margin-top:2px;font-size:14px;color:#56565E}
+.contact-pop button{display:block;width:100%;min-height:48px;margin-top:10px;border:0;border-radius:16px;background:none;color:#56565E;font:600 15px Inter,-apple-system,system-ui,sans-serif;cursor:pointer}
+.contact-pop button:hover{color:#1E1E22}
+.contact-pop a:focus-visible,.contact-pop button:focus-visible{outline:3px solid #C21A86;outline-offset:2px}
+.contact-pop:target{display:block}
+/* while you edit the page, the choices are listed in the Contact section */
+.ed-on .contact-pop{display:block;position:static;margin:24px auto 0;box-shadow:none;border:2px dashed rgba(194,26,134,.4)}
+
 /* phone-only parts, hidden on computers and tablets */
 .tabbar{display:none}
 
@@ -195,9 +214,12 @@ body{-webkit-tap-highlight-color:transparent}
 #site .contact-box h2{font-size:32px!important}
 .contact-box>p:nth-of-type(2){font-size:15.5px!important;margin-top:12px!important}
 .contact-buttons{flex-direction:column;align-items:stretch;margin-top:22px!important;gap:10px!important}
-.contact-buttons a{justify-content:center;white-space:nowrap;padding:12px 10px!important;gap:9px!important;font-size:15px!important}
-.contact-buttons a>:first-child{width:28px!important;height:28px!important}
+.contact-buttons a{text-align:center;padding:16px!important;font-size:17px!important}
 #site footer{padding-top:0!important;padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+
+/* The contact popup slides up from the bottom */
+.contact-pop:not(.ed-on *){width:100%;max-width:none;margin:auto 0 0;padding:26px 20px calc(12px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0}
+@keyframes popin{from{transform:translateY(100%)}}
 
 /* Menu bar at the bottom of the screen */
 .tabbar{position:fixed;z-index:40;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;padding:5px;border-radius:24px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(91,18,201,.1);box-shadow:0 12px 32px -10px rgba(40,10,60,.38);font-family:Inter,-apple-system,system-ui,sans-serif}
@@ -208,7 +230,7 @@ body{-webkit-tap-highlight-color:transparent}
 }
 @media (max-width: 350px){
 .tabbar{left:6px;right:6px}.tabbar a{letter-spacing:-.6px}
-#site .contact-buttons a{font-size:13px!important}.hero-buttons a{font-size:14.5px!important}
+.hero-buttons a{font-size:14.5px!important}
 #site .about-box{grid-template-columns:84px minmax(0,1fr)}#site .about-box>.photo{width:84px;height:84px}#site .about-box h2{font-size:19px!important}
 }
 @media (max-width: 640px) and (prefers-reduced-motion: no-preference){html{scroll-behavior:smooth}}

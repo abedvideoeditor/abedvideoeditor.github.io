@@ -162,10 +162,24 @@ function startTabs(){
   tabs.forEach(function(a){var s=document.querySelector(a.getAttribute('href'));if(s)io.observe(s);});
 }
 
+/* "Contact me", "Hire me" and similar buttons open the WhatsApp and email choices. */
+function startContact(){
+  var pop=document.getElementById('contact-me');
+  if(!pop||!pop.showModal)return;
+  document.addEventListener('click',function(e){
+    if(window.__editing||!e.target.closest)return;
+    if(e.target.closest('a[data-contact]')){e.preventDefault();if(!pop.open)pop.showModal();return;}
+    if(!pop.open)return;
+    var r=pop.getBoundingClientRect(),outside=e.target===pop&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom);
+    if(outside||e.target.closest('#contact-me [data-close], #contact-me a'))pop.close();
+  });
+}
+
 startNet(document.getElementById('net'));
 startCursor(document.getElementById('cursor'));
 startHoverPlay();
 startReel();
 startMailApp();
+startContact();
 startPhonePlayer();
 startTabs();
