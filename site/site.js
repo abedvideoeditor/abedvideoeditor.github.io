@@ -27,32 +27,112 @@ function startHoverPlay(){
   document.addEventListener('mouseout',function(e){var v=e.target;if(!isCard(v)||v.contains(e.relatedTarget))return;
     v.__hover=false;v.pause();},true);
 }
-function startNet(cv){
+/* Moving 3D boxes in the background. They float up slowly, turn, follow the scroll and lean away from the mouse.
+   To change them: COLORS holds the colours, build() holds how many boxes there are, how big they are and where they float. */
+/* Moving 3D boxes in the background. They float up slowly, turn, follow the scroll and lean away from the mouse.
+   To change them: COLORS holds the colours, build() holds how many boxes there are, how big they are and where they float. */
+function startBoxes(cv){
   if(!cv||cv.__on)return; cv.__on=true;
-  var mq=window.matchMedia('(prefers-reduced-motion: reduce)');
-  var ctx=cv.getContext('2d'),dpr=Math.min(window.devicePixelRatio||1,2),W=0,H=0,P=[],mx=-9999,my=-9999,raf=0,t0=performance.now();
-  var touch=window.matchMedia('(pointer: coarse)').matches;
-  /* On phones the address bar hides while you scroll. Use the full screen height once, so the background never jumps. */
-  function size(){W=window.innerWidth;if(touch){cv.style.height='100vh';H=Math.max(window.innerHeight,cv.offsetHeight);}else H=window.innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
-    var n=Math.max(30,Math.min(90,Math.round(W*H/16000)));P=[];for(var i=0;i<n;i++)P.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,r:1.2+Math.random()*1.8,ph:Math.random()*6.28});draw(0);}
-  function col(x,a){var m=x/W;return 'rgba('+Math.round(194-100*m)+','+Math.round(26-8*m)+','+Math.round(134+67*m)+','+a+')';}
-  function draw(dt){ctx.clearRect(0,0,W,H);var L=150,L2=L*L,t=(performance.now()-t0)/1000;
-    for(var i=0;i<P.length;i++){var p=P[i];if(dt){p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.x<-20)p.x=W+20;if(p.x>W+20)p.x=-20;if(p.y<-20)p.y=H+20;if(p.y>H+20)p.y=-20;
-      var dx=mx-p.x,dy=my-p.y,d2=dx*dx+dy*dy;if(d2<40000){p.x+=dx*0.004*dt;p.y+=dy*0.004*dt;}}}
-    ctx.lineWidth=1;
-    for(var i=0;i<P.length;i++){var a=P[i];for(var j=i+1;j<P.length;j++){var b=P[j],dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy;if(d2<L2){var o=(1-d2/L2)*0.35;ctx.strokeStyle=col((a.x+b.x)/2,o);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
-        if(((i*7+j*13)%23)===0){var k=((t*0.35+i*0.13)%1);ctx.fillStyle=col(a.x,o*2.4);ctx.beginPath();ctx.arc(a.x+(b.x-a.x)*k,a.y+(b.y-a.y)*k,1.8,0,6.283);ctx.fill();}}}
-      var mdx=a.x-mx,mdy=a.y-my,md=mdx*mdx+mdy*mdy;if(md<32400){ctx.strokeStyle=col(a.x,(1-md/32400)*0.55);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(mx,my);ctx.stroke();}}
-    for(var i=0;i<P.length;i++){var p=P[i],tw=0.6+0.4*Math.sin(t*1.6+p.ph);ctx.fillStyle=col(p.x,0.18*tw);ctx.beginPath();ctx.arc(p.x,p.y,p.r*4,0,6.283);ctx.fill();ctx.fillStyle=col(p.x,0.75);ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill();}}
-  var last=performance.now();
-  function frame(now){var dt=Math.min(3,(now-last)/16.7);last=now;draw(dt);raf=requestAnimationFrame(frame);}
-  function run(){cancelAnimationFrame(raf);if(mq.matches){draw(0);}else{last=performance.now();raf=requestAnimationFrame(frame);}}
+  var gl=cv.getContext('webgl',{alpha:true,antialias:true,powerPreference:'low-power'});
+  if(!gl){cv.style.display='none';return;}
+  var still=window.matchMedia('(prefers-reduced-motion: reduce)'),touch=window.matchMedia('(pointer: coarse)').matches;
+  var W=0,H=0,boxes=[],raf=0,last=0,time=0,count=0,at={};
+  var mx=-9999,my=-9999,leanX=0,leanY=0,scroll=0,room=0;
+  /* [lit side, shaded side, edge glow] of each box colour, red green blue from 0 to 1 */
+  var COLORS=[
+    [[1,1,1],[.62,.53,.90],[1,.86,.96]],
+    [[1,.80,.92],[.76,.10,.52],[1,.90,.95]],
+    [[.80,.72,1],[.40,.17,.82],[.95,.80,1]]
+  ];
+  var VERTEX='attribute vec3 p,n;uniform mat3 turn;uniform vec4 box;uniform vec2 page;uniform float far;varying vec3 N,P;'+
+    'void main(){vec3 q=turn*p*box.z;float k=box.w/(box.w-q.z);vec2 s=(box.xy+q.xy*k)/page*2.-1.;N=turn*n;P=p;gl_Position=vec4(s.x,-s.y,far-q.z/9000.,1.);}';
+  var PIXEL='precision mediump float;varying vec3 N,P;uniform vec3 lit,shade,glow;uniform float see;'+
+    'void main(){vec3 n=normalize(N),l=vec3(-.42,-.74,.52);float d=dot(n,l)*.5+.5;'+
+    'vec3 c=mix(shade,lit,smoothstep(.12,.98,d+P.x*.05-P.y*.07));'+
+    'c=mix(c,glow,pow(1.-abs(n.z),3.)*.45);c+=pow(max(dot(reflect(-l,n),vec3(0.,0.,1.)),0.),26.)*.4;'+
+    'gl_FragColor=vec4(min(c,1.)*see,see);}';
+  function part(x){return x-Math.floor(x);}
+  /* one box with rounded edges, made of small triangles */
+  function shape(){
+    var R=.2,line=[],out=[],i,j;
+    for(i=0;i<=5;i++)line.push(-1+R*(1-Math.cos(i/5*Math.PI/2)));
+    for(i=5;i>=0;i--)line.push(-line[i]);
+    [[0,0,1],[0,0,-1],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0]].forEach(function(n){
+      var a=n[0]?[0,1,0]:[1,0,0],b=[n[1]*a[2]-n[2]*a[1],n[2]*a[0]-n[0]*a[2],n[0]*a[1]-n[1]*a[0]];
+      function dot(u,v){
+        var p=[0,1,2].map(function(k){return n[k]+a[k]*u+b[k]*v;}),c=p.map(function(x){return Math.max(R-1,Math.min(1-R,x));});
+        var d=p.map(function(x,k){return x-c[k];}),m=Math.hypot(d[0],d[1],d[2]);d=d.map(function(x){return x/m;});
+        out.push(c[0]+d[0]*R,c[1]+d[1]*R,c[2]+d[2]*R,d[0],d[1],d[2]);
+      }
+      for(i=0;i<11;i++)for(j=0;j<11;j++){var u=line[i],U=line[i+1],v=line[j],V=line[j+1];dot(u,v);dot(U,v);dot(U,V);dot(u,v);dot(U,V);dot(u,V);}
+    });
+    return new Float32Array(out);
+  }
+  function setup(){
+    var g=gl.createProgram();
+    [[gl.VERTEX_SHADER,VERTEX],[gl.FRAGMENT_SHADER,PIXEL]].forEach(function(s){var o=gl.createShader(s[0]);gl.shaderSource(o,s[1]);gl.compileShader(o);gl.attachShader(g,o);});
+    gl.linkProgram(g);gl.useProgram(g);
+    var dots=shape();count=dots.length/6;
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,dots,gl.STATIC_DRAW);
+    ['p','n'].forEach(function(name,i){var k=gl.getAttribLocation(g,name);gl.enableVertexAttribArray(k);gl.vertexAttribPointer(k,3,gl.FLOAT,false,24,i*12);});
+    ['turn','box','page','far','lit','shade','glow','see'].forEach(function(name){at[name]=gl.getUniformLocation(g,name);});
+    gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,0);
+  }
+  function build(){
+    var wide=W>1100,big=wide?1:W>640?.8:.58,edge=wide?Math.max(60,(W-1160)/2):W>640?40:20;
+    room=180*big;boxes=[];
+    var rows=Math.max(2,Math.min(16,Math.round((H+room*2)/(wide?300:W>640?380:480))));
+    function add(x,y,far,size,color){var i=boxes.length;
+      boxes.push({x:x,y:y,far:far,size:size,color:COLORS[color%3],rx:.5+i*1.3,ry:.6+i*2.1,sx:(.14+.12*part(i*.77))*(i%2?1:-1),sy:.18+.16*part(i*.33),up:8+12*(1-far),boost:0});}
+    /* how far a big box is from the side of the screen: next to the text, not under it */
+    function side(size,k){return edge-size*.45-Math.max(0,edge-size*1.1)*.7*part(k);}
+    for(var i=0;i<rows;i++){
+      var a=big*(104+44*part(i*.47)),b=big*(104+44*part(i*.29+.5));
+      add(side(a,i*.62),(i+.12)/rows,.16,a,i);
+      add(W-side(b,i*.38+.5),(i+.58)/rows,.26,b,i+2);
+      /* small far boxes can be anywhere */
+      add(W*(.16+.68*part(i*.618+.55)),(i+.34)/rows,.78+.14*part(i*.37),big*(34+18*part(i*.53)),i+1);
+    }
+    boxes.sort(function(a,b){return b.far-a.far;});
+  }
+  function size(){
+    W=window.innerWidth;
+    /* On phones the address bar hides while you scroll. Use the full screen height once, so the background never jumps. */
+    if(touch){cv.style.height='100vh';H=Math.max(window.innerHeight,cv.offsetHeight);}else H=window.innerHeight;
+    var sharp=Math.min(window.devicePixelRatio||1,2,4096/Math.max(W,H));
+    cv.width=W*sharp;cv.height=H*sharp;cv.style.width=W+'px';cv.style.height=H+'px';gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);
+    build();draw(0);
+  }
+  function draw(dt){
+    var top=-cv.parentNode.getBoundingClientRect().top,inside=mx>-999;time+=dt;
+    scroll=dt?scroll+(top-scroll)*Math.min(1,dt*7):top;
+    leanX+=((inside?mx/W-.5:0)-leanX)*Math.min(1,dt*4);leanY+=((inside?my/H-.5:0)-leanY)*Math.min(1,dt*4);
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform2f(at.page,W,H);
+    boxes.forEach(function(b){
+      var near=1-b.far,span=H+room*2;
+      var x=b.x+Math.sin(time*.22+b.rx)*14*near-leanX*56*near;
+      var y=part(b.y-(time*b.up+scroll*(.05+.2*near))/span)*span-room-leanY*40*near;
+      b.boost+=((Math.hypot(mx-x,my-y)<b.size*1.2?1:0)-b.boost)*Math.min(1,dt*3);
+      b.rx+=b.sx*dt*(1+5*b.boost);b.ry+=b.sy*dt*(1+5*b.boost);
+      if(y<-room||y>H+room)return;
+      var cx=Math.cos(b.rx),sx=Math.sin(b.rx),cy=Math.cos(b.ry),sy=Math.sin(b.ry);
+      gl.uniformMatrix3fv(at.turn,false,[cy,sy*sx,-sy*cx,0,cx,sx,sy,-cy*sx,cy*cx]);
+      gl.uniform4f(at.box,x,y,b.size/2,b.size*3.4);gl.uniform1f(at.far,b.far*.8);
+      gl.uniform3fv(at.lit,b.color[0]);gl.uniform3fv(at.shade,b.color[1]);gl.uniform3fv(at.glow,b.color[2]);
+      gl.uniform1f(at.see,(1-b.far*.72)*(W>640?.94:.72));gl.drawArrays(gl.TRIANGLES,0,count);
+    });
+  }
+  function frame(now){draw(Math.min(.05,(now-last)/1000));last=now;raf=requestAnimationFrame(frame);}
+  function run(){cancelAnimationFrame(raf);if(still.matches)draw(0);else{last=performance.now();raf=requestAnimationFrame(frame);}}
   window.addEventListener('resize',function(){if(touch&&window.innerWidth===W)return;size();});
+  if(still.matches)window.addEventListener('scroll',function(){if(still.matches)draw(0);},{passive:true});
   window.addEventListener('pointermove',function(e){if(e.pointerType==='touch')return;mx=e.clientX;my=e.clientY;},{passive:true});
   document.addEventListener('mouseleave',function(){mx=my=-9999;});
   document.addEventListener('visibilitychange',function(){if(document.hidden)cancelAnimationFrame(raf);else run();});
-  mq.addEventListener&&mq.addEventListener('change',run);
-  size();run();
+  still.addEventListener&&still.addEventListener('change',run);
+  cv.addEventListener('webglcontextlost',function(e){e.preventDefault();cancelAnimationFrame(raf);});
+  cv.addEventListener('webglcontextrestored',function(){setup();size();run();});
+  setup();size();run();
 }
 function startCursor(root){
   if(!root||root.__on)return; root.__on=true;
@@ -191,7 +271,7 @@ function startClip(){
   });
 }
 
-startNet(document.getElementById('net'));
+startBoxes(document.getElementById('boxes'));
 startCursor(document.getElementById('cursor'));
 startHoverPlay();
 startReel();

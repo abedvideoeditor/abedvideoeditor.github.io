@@ -128,7 +128,6 @@ a{color:#A3195B}a:hover{color:#5B12C9}
 @media (max-width: 640px){
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:20px}
 body{-webkit-tap-highlight-color:transparent}
-#net{opacity:.35}
 .scanline{display:none}
 #site .glass{background:#FFFFFF;border-color:rgba(91,18,201,.08);box-shadow:0 14px 34px -22px rgba(60,20,70,.35)}
 
