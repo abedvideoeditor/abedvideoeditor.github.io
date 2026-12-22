@@ -37,7 +37,7 @@ function startHoverPlay(){
 function startVideoBars(){
   if(window.videoBars){window.videoBars(true);return;}
   if(!document.body.showPopover||!window.matchMedia('(hover: hover) and (pointer: fine)').matches)return;
-  var root=document.documentElement,big=null,whole=false;
+  var root=document.documentElement,big=null,whole=false,esc=false;
   var ICONS={
     play:'M8 5v14l11-7z',
     pause:'M6 19h4V5H6zm8-14v14h4V5z',
@@ -120,7 +120,11 @@ function startVideoBars(){
       whole=true;big.hidePopover();big.showPopover();     /* back on top of the page */
     }else if(whole)close();
   });
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&big){e.preventDefault();close();}});
+  /* Esc closes only the video, not the window or the view around the page */
+  ['keydown','keyup'].forEach(function(n){window.addEventListener(n,function(e){
+    if(e.key!=='Escape'||(!big&&!esc))return;
+    e.preventDefault();e.stopImmediatePropagation();esc=n==='keydown';if(esc)close();
+  },true);});
 
   document.addEventListener('mouseover',function(e){if(e.target.tagName==='VIDEO'&&!e.target.__bar&&!window.__editing)window.videoBars(true);});
 
