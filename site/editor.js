@@ -174,7 +174,7 @@
   function pageHtml() {
     var out = clean.cloneNode(true), copy = site.cloneNode(true);
     copy.querySelectorAll('.vbar,.vclose').forEach(function (e) { e.remove(); });
-    copy.querySelectorAll('.vplaying,.vidle').forEach(function (e) { e.classList.remove('vplaying', 'vidle'); });
+    copy.querySelectorAll('.vbox').forEach(function (e) { e.classList.remove('vbox', 'vplaying', 'vidle'); });
     textOff(copy); copy.querySelectorAll('video').forEach(function (v) { v.setAttribute('controls', ''); });
     out.querySelector('#site').innerHTML = copy.innerHTML;
     return '<!doctype html>\n' + out.outerHTML + '\n';

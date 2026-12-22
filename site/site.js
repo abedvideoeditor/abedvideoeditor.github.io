@@ -21,7 +21,10 @@ function startReel(tries){
 function startHoverPlay(){
   if(window.__hoverPlay)return; window.__hoverPlay=true;
   if(!window.matchMedia('(hover: hover) and (pointer: fine)').matches)return;
-  function card(t){var c=t&&t.closest?t.closest('[data-item="video"]>div:first-child'):null;return c&&c.querySelector('video')?c:null;}
+  function card(t){
+    var c=t&&t.closest?t.closest('video,.vbox'):null;if(c&&c.tagName==='VIDEO')c=c.parentNode;
+    var v=c&&c.querySelector('video');return v&&v.getAttribute('aria-label')!=='Showreel'&&!v.closest('.player')?c:null;
+  }
   function other(e){var c=card(e.target);return c&&c!==card(e.relatedTarget)&&!window.__editing&&!document.documentElement.classList.contains('phone')?c.querySelector('video'):null;}
   document.addEventListener('mouseover',function(e){var v=other(e);if(!v)return;
     v.__hover=true;var p=v.play();if(p&&p.catch)p.catch(function(){if(!v.__hover)return;v.muted=true;v.play().catch(function(){});});},true);
@@ -32,8 +35,9 @@ function startHoverPlay(){
    The browser's own full screen button does nothing inside some apps, because the app blocks it.
    This one always fills the whole window, and the whole screen where that is allowed. */
 function startVideoBars(){
-  if(window.videoBars||!document.body.showPopover||!window.matchMedia('(hover: hover) and (pointer: fine)').matches)return;
-  var ALL='[data-item="video"] video, video[aria-label="Showreel"]',root=document.documentElement,big=null,whole=false;
+  if(window.videoBars){window.videoBars(true);return;}
+  if(!document.body.showPopover||!window.matchMedia('(hover: hover) and (pointer: fine)').matches)return;
+  var root=document.documentElement,big=null,whole=false;
   var ICONS={
     play:'M8 5v14l11-7z',
     pause:'M6 19h4V5H6zm8-14v14h4V5z',
@@ -58,7 +62,7 @@ function startVideoBars(){
     var play=button('vplay','play','Play'),sound=button('vsound','sound','Sound off'),full=button('vfull','full','Full screen'),x=button('vclose','close','Close full screen');
     line.type='range';line.min=0;line.max=1000;line.step=1;line.value=0;line.setAttribute('aria-label','Position in the video');
     [play,time,sound,full].forEach(function(e){row.appendChild(e);});bar.appendChild(row);bar.appendChild(line);
-    v.controls=false;box.appendChild(bar);box.appendChild(x);
+    v.controls=false;box.classList.add('vbox');box.appendChild(bar);box.appendChild(x);
     function skip(){return window.__editing||root.classList.contains('phone');}
     function draw(){
       var part=v.duration?v.currentTime/v.duration:0;
@@ -89,7 +93,7 @@ function startVideoBars(){
     line.addEventListener('input',function(){if(v.duration){v.currentTime=line.value/1000*v.duration;draw();}});
     box.addEventListener('pointermove',wake,on);
     window.addEventListener('resize',fit,on);
-    v.__bar={off:function(){off.abort();clearTimeout(idle);bar.remove();x.remove();box.classList.remove('vplaying','vidle');v.controls=true;v.__bar=null;},fit:fit,full:full};
+    v.__bar={off:function(){off.abort();clearTimeout(idle);bar.remove();x.remove();box.classList.remove('vbox','vplaying','vidle');v.controls=true;v.__bar=null;},fit:fit,full:full};
     fit();draw();state();
   }
 
@@ -118,9 +122,11 @@ function startVideoBars(){
   });
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&big){e.preventDefault();close();}});
 
+  document.addEventListener('mouseover',function(e){if(e.target.tagName==='VIDEO'&&!e.target.__bar&&!window.__editing)window.videoBars(true);});
+
   window.videoBars=function(show){
     if(!show)close();
-    document.querySelectorAll(ALL).forEach(function(v){if(show&&!v.__bar)add(v);if(!show&&v.__bar)v.__bar.off();});
+    document.querySelectorAll('video').forEach(function(v){if(v.closest('.player'))return;if(show&&!v.__bar)add(v);if(!show&&v.__bar)v.__bar.off();});
   };
   (function again(left){window.videoBars(!window.__editing);if(left)setTimeout(function(){if(!window.__editing)again(left-1);},250);})(12);
 }
