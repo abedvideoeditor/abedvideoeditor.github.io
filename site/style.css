@@ -261,6 +261,8 @@ body{-webkit-tap-highlight-color:transparent}
 .player-list::-webkit-scrollbar{display:none}
 .player-list>div{height:100vh;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center}
 .player-list video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+/* Shorter screens: start the video under the title and close button, so the logo in its corner stays visible */
+@media (orientation:portrait) and (min-aspect-ratio:1/2){.player-list>div{padding-top:calc(64px + env(safe-area-inset-top));box-sizing:border-box}}
 .player-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:flex-start;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 10px 28px 18px;background:linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,0));pointer-events:none}
 .player-top>div{flex:1;min-width:0;padding-top:4px}
 .player-name{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
