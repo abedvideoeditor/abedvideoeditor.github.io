@@ -19,8 +19,6 @@ a{color:#A3195B}a:hover{color:#5B12C9}
 @keyframes sweep2{0%{left:-60%}60%,100%{left:130%}}
 .techgrid{background-image:linear-gradient(rgba(91,18,201,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(91,18,201,.07) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse 85% 75% at 50% 40%,#000 30%,transparent 100%);mask-image:radial-gradient(ellipse 85% 75% at 50% 40%,#000 30%,transparent 100%);animation:gridmove 24s linear infinite}
 @keyframes gridmove{from{background-position:0 0,0 0}to{background-position:0 56px,56px 0}}
-.scanline{animation:scan 9s ease-in-out infinite}
-@keyframes scan{0%{transform:translateY(-10px);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(100vh);opacity:0}}
 .bob{animation:bob 5s ease-in-out infinite}
 @keyframes bob{0%,100%{translate:0 0}50%{translate:0 -10px}}
 .reelrow>*{scroll-snap-align:start}
@@ -31,7 +29,7 @@ a{color:#A3195B}a:hover{color:#5B12C9}
 .card{transition:transform .25s ease,box-shadow .25s ease}.card:hover{transform:translateY(-6px);box-shadow:0 1px 0 rgba(255,255,255,0.9) inset,0 30px 60px -24px rgba(120,20,90,0.35)}.card:focus-visible{outline:3px solid #C21A86;outline-offset:3px}
 .lift{will-change:transform}
 .lift{transition:transform .25s ease,box-shadow .25s ease}.lift:hover{transform:translateY(-6px);box-shadow:0 1px 0 rgba(255,255,255,0.9) inset,0 30px 60px -24px rgba(120,20,90,0.35)}a.lift:focus-visible{outline:3px solid #C21A86;outline-offset:3px}
-@media (prefers-reduced-motion: reduce){.contact-pop[open]{animation:none!important}.card,.lift{transition:none}.bob{animation:none}.techgrid,.scanline,.petal,.spark,.sweep,.cloud,.blob,.rec,.grad,.w,.caret,.reach-face,.reach-face::before,.reach:hover .reach-icon svg{animation:none}}
+@media (prefers-reduced-motion: reduce){.contact-pop[open]{animation:none!important}.card,.lift{transition:none}.bob{animation:none}.techgrid,.petal,.spark,.sweep,.cloud,.blob,.rec,.grad,.w,.caret,.reach-face,.reach-face::before,.reach:hover .reach-icon svg{animation:none}}
 
 /* =====================================================================
    TABLET AND PHONE (everything up to 1100px wide)
@@ -127,7 +125,6 @@ a,button,summary,label,.card{cursor:url("data:image/svg+xml,%3Csvg xmlns='http:/
 @media (max-width: 640px){
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:20px}
 body{-webkit-tap-highlight-color:transparent}
-.scanline{display:none}
 #site .glass{background:#FFFFFF;border-color:rgba(91,18,201,.08);box-shadow:0 14px 34px -22px rgba(60,20,70,.35)}
 
 /* Same side space everywhere */
